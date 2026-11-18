@@ -1,0 +1,722 @@
+[
+ {
+  "src": "Dungeon and dragons/1.png",
+  "dst": "assets/dnd/faces/1.webp",
+  "size": [
+   165,
+   318
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/2.png",
+  "dst": "assets/dnd/faces/2.webp",
+  "size": [
+   274,
+   347
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/3.png",
+  "dst": "assets/dnd/faces/3.webp",
+  "size": [
+   227,
+   330
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/4.png",
+  "dst": "assets/dnd/faces/4.webp",
+  "size": [
+   235,
+   331
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/5.png",
+  "dst": "assets/dnd/faces/5.webp",
+  "size": [
+   232,
+   351
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/6.png",
+  "dst": "assets/dnd/faces/6.webp",
+  "size": [
+   244,
+   370
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/7.png",
+  "dst": "assets/dnd/faces/7.webp",
+  "size": [
+   237,
+   328
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/8.png",
+  "dst": "assets/dnd/faces/8.webp",
+  "size": [
+   241,
+   344
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/9.png",
+  "dst": "assets/dnd/faces/9.webp",
+  "size": [
+   244,
+   345
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/10.png",
+  "dst": "assets/dnd/faces/10.webp",
+  "size": [
+   405,
+   362
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/11.png",
+  "dst": "assets/dnd/faces/11.webp",
+  "size": [
+   307,
+   306
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/12.png",
+  "dst": "assets/dnd/faces/12.webp",
+  "size": [
+   398,
+   313
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/13.png",
+  "dst": "assets/dnd/faces/13.webp",
+  "size": [
+   365,
+   312
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/14.png",
+  "dst": "assets/dnd/faces/14.webp",
+  "size": [
+   372,
+   310
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/15.png",
+  "dst": "assets/dnd/faces/15.webp",
+  "size": [
+   356,
+   312
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/16.png",
+  "dst": "assets/dnd/faces/16.webp",
+  "size": [
+   356,
+   312
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/17.png",
+  "dst": "assets/dnd/faces/17.webp",
+  "size": [
+   373,
+   312
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/18.png",
+  "dst": "assets/dnd/faces/18.webp",
+  "size": [
+   365,
+   312
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/19.png",
+  "dst": "assets/dnd/faces/19.webp",
+  "size": [
+   369,
+   311
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/d11_20/20.png",
+  "dst": "assets/dnd/faces/20.webp",
+  "size": [
+   493,
+   322
+  ],
+  "note": ""
+ },
+ {
+  "src": "Dungeon and dragons/Logo.png",
+  "dst": "assets/dnd/logo.webp",
+  "size": [
+   640,
+   199
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/1.png",
+  "dst": "assets/v20/faces/1.webp",
+  "size": [
+   222,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/2.png",
+  "dst": "assets/v20/faces/2.webp",
+  "size": [
+   338,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/3.png",
+  "dst": "assets/v20/faces/3.webp",
+  "size": [
+   318,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/4.png",
+  "dst": "assets/v20/faces/4.webp",
+  "size": [
+   347,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/5.png",
+  "dst": "assets/v20/faces/5.webp",
+  "size": [
+   331,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/6.png",
+  "dst": "assets/v20/faces/6.webp",
+  "size": [
+   305,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/7.png",
+  "dst": "assets/v20/faces/7.webp",
+  "size": [
+   363,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/8.png",
+  "dst": "assets/v20/faces/8.webp",
+  "size": [
+   332,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/9.png",
+  "dst": "assets/v20/faces/9.webp",
+  "size": [
+   307,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/10.png",
+  "dst": "assets/v20/faces/10.webp",
+  "size": [
+   476,
+   512
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiro la mascarada/dado.png",
+  "dst": "assets/v20/body-marble.webp",
+  "size": [
+   1024,
+   986
+  ],
+  "note": "textura de mármol verde (cuerpo)"
+ },
+ {
+  "src": "Vampiro la mascarada/mascarada logo.png",
+  "dst": "assets/v20/logo.webp",
+  "size": [
+   640,
+   211
+  ],
+  "note": ""
+ },
+ {
+  "src": "Fate/Fate.png",
+  "dst": "assets/fate/logo.webp",
+  "size": [
+   640,
+   213
+  ],
+  "note": ""
+ },
+ {
+  "src": "Vampiroel requiem/requiem logo.png",
+  "dst": "assets/requiem/logo.webp",
+  "size": [
+   640,
+   212
+  ],
+  "note": "fondo negro → alfa (des-premultiplicado), recortado"
+ },
+ {
+  "src": "v5_raw/dado negro.jpg",
+  "dst": "assets/v5/body-negro.webp",
+  "size": [
+   754,
+   1138
+  ],
+  "note": "textura cuerpo dados normales (aclarada: gamma 0.78 +6)"
+ },
+ {
+  "src": "v5_raw/dado rojo.jpg",
+  "dst": "assets/v5/body-rojo.webp",
+  "size": [
+   660,
+   1044
+  ],
+  "note": "textura cuerpo Hambre (borde oscuro recortado 8 %)"
+ },
+ {
+  "src": "v5_raw/titulo.png",
+  "dst": "assets/v5/logo.webp",
+  "size": [
+   900,
+   292
+  ],
+  "note": "logo del selector (título oficial ancho)"
+ },
+ {
+  "src": "v5_raw3/Exito.png",
+  "dst": "assets/v5/symbols/exito-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "éxito (6–9) dado normal negro; cuadros falsos eliminados"
+ },
+ {
+  "src": "v5_raw3/Exito.png",
+  "dst": "assets/v5/symbols/exito-negro.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "éxito recoloreado a negro (dado normal blanco)"
+ },
+ {
+  "src": "v5_raw3/Critico.png",
+  "dst": "assets/v5/symbols/critico-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "crítico (10) dado normal negro; cuadros falsos eliminados"
+ },
+ {
+  "src": "v5_raw3/Critico.png",
+  "dst": "assets/v5/symbols/critico-negro.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "crítico recoloreado a negro (dado normal blanco)"
+ },
+ {
+  "src": "v5_raw3/exito dado rojo.jpg",
+  "dst": "assets/v5/symbols/exito-hambre.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "éxito (6–9) de Hambre: ankh negro, cuadros falsos eliminados"
+ },
+ {
+  "src": "v5_raw3/Critico Dado rojo.png",
+  "dst": "assets/v5/symbols/critico-hambre.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "crítico (10) de Hambre: fauces negras"
+ },
+ {
+  "src": "v5_raw3/Pifia dado rojo.png",
+  "dst": "assets/v5/symbols/pifia-hambre.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "calavera (1) de Hambre: calavera negra goteando"
+ },
+ {
+  "src": "logos_new/logo_hombrelobo.png",
+  "dst": "assets/hl/logo.webp",
+  "size": [
+   640,
+   238
+  ],
+  "note": "logo nuevo del selector; damero falso eliminado"
+ },
+ {
+  "src": "logos_new/logo_cazador.png",
+  "dst": "assets/cazador/logo.webp",
+  "size": [
+   640,
+   220
+  ],
+  "note": "logo nuevo del selector; damero falso eliminado"
+ },
+ {
+  "src": "logos_new/logo_wraith.png",
+  "dst": "assets/wraith/logo.webp",
+  "size": [
+   640,
+   238
+  ],
+  "note": "logo nuevo del selector; damero falso eliminado"
+ },
+ {
+  "src": "logos_new/logo_wyrd.png",
+  "dst": "assets/wyrd/logo.webp",
+  "size": [
+   640,
+   236
+  ],
+  "note": "logo nuevo del selector; transparencia real, recortado"
+ },
+ {
+  "src": "assets_raw/veritas/wrapper del dado.png",
+  "dst": "assets/veritas/kite-a.webp",
+  "size": [
+   768,
+   768
+  ],
+  "note": "cometa a enderezada a la cara del d10 (esquinas {'tip': [571.9, 902.5], 'L': (367, 481), 'T': (569, 427), 'R': (764, 483), 'cutL': (524, 804), 'cutR': (617, 804)})"
+ },
+ {
+  "src": "assets_raw/veritas/wrapper del dado.png",
+  "dst": "assets/veritas/kite-b.webp",
+  "size": [
+   768,
+   768
+  ],
+  "note": "cometa b enderezada a la cara del d10 (esquinas {'tip': [968.1, 898.6], 'L': (763, 482), 'T': (963, 424), 'R': (1159, 483), 'cutL': (921, 803), 'cutR': (1012, 803)})"
+ },
+ {
+  "src": "(compartido) assets/v5/body-negro.jpg",
+  "dst": "assets/v5/body-negro.webp",
+  "size": null,
+  "note": "también usado por Vampiro: el Réquiem (dado negro: 8–9 ankh, 10 crítico)"
+ },
+ {
+  "src": "(compartido) assets/v5/symbols/exito-blanco.png",
+  "dst": "assets/v5/symbols/exito-blanco.webp",
+  "size": null,
+  "note": "también usado por Vampiro: el Réquiem (dado negro: 8–9 ankh, 10 crítico)"
+ },
+ {
+  "src": "(compartido) assets/v5/symbols/critico-blanco.png",
+  "dst": "assets/v5/symbols/critico-blanco.webp",
+  "size": null,
+  "note": "también usado por Vampiro: el Réquiem (dado negro: 8–9 ankh, 10 crítico)"
+ },
+ {
+  "src": "hl_raw/exito real.jpg",
+  "dst": "assets/hl/symbols/exito-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "éxito (8–9): cabeza de lobo; fondo → alfa, recoloreado a blanco"
+ },
+ {
+  "src": "hl_raw/critico.jpg",
+  "dst": "assets/hl/symbols/critico-blanco.webp",
+  "size": [
+   451,
+   451
+  ],
+  "note": "crítico (10): lobo de tres cabezas; fondo → alfa, recoloreado a blanco"
+ },
+ {
+  "src": "hl_raw/Pifia.jpg",
+  "dst": "assets/hl/symbols/pifia-blanco.webp",
+  "size": [
+   439,
+   439
+  ],
+  "note": "pifia (1): ojo con púas; fondo → alfa, recoloreado a blanco"
+ },
+ {
+  "src": "hl_raw/textura dado.png",
+  "dst": "assets/hl/body-granito.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "cuerpo del dado (granito oscurecido: gamma 1.3 ×0.7)"
+ },
+ {
+  "src": "hl_raw2/Exito Dado Rabia.png",
+  "dst": "assets/hl/symbols/rabia-exito.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Rabia 8–9: zarpazos (contorno propio)"
+ },
+ {
+  "src": "hl_raw2/Critico dado rabia.png",
+  "dst": "assets/hl/symbols/rabia-critico.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Rabia 10: sigilo lunar; negro → alfa, contorno oscuro sutil"
+ },
+ {
+  "src": "hl_raw2/Pifia dado Rabia.png",
+  "dst": "assets/hl/symbols/rabia-pifia.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Rabia 1: ojo en espiral; negro → alfa, contorno oscuro sutil"
+ },
+ {
+  "src": "hl_raw2/dado Rabia.png",
+  "dst": "assets/hl/body-rabia.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "cuerpo del dado de Rabia (oscurecido: gamma 1.12 ×0.85)"
+ },
+ {
+  "src": "wr_raw/exito.png",
+  "dst": "assets/wraith/symbols/exito-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 8–9: marcas de conteo goteando; neblina de alfa < 24 eliminada, contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/Critico.png",
+  "dst": "assets/wraith/symbols/critico-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 10: sigilo circular; neblina de alfa < 24 eliminada, contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/Pifia.png",
+  "dst": "assets/wraith/symbols/pifia-blanco.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 1: espiral; neblina de alfa < 24 eliminada, contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/exito catarsis.png",
+  "dst": "assets/wraith/symbols/catarsis-exito.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Catarsis 8–9: conteo dorado; neblina de alfa < 24 eliminada, contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/critico Catarsis.png",
+  "dst": "assets/wraith/symbols/catarsis-critico.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Catarsis 10: dientes dorados; damero falso → alfa real (croma), contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/dado catarsis pifia.png",
+  "dst": "assets/wraith/symbols/catarsis-pifia.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Catarsis 1: espiral dorada; damero falso → alfa real (croma), contorno oscuro sutil"
+ },
+ {
+  "src": "wr_raw/textura Dado normal.png",
+  "dst": "assets/wraith/body-normal.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "cuerpo normal (×0.92)"
+ },
+ {
+  "src": "wr_raw/dado Catarsis.png",
+  "dst": "assets/wraith/body-catarsis.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "cuerpo Catarsis (gamma 1.25 ×0.78: el oro destaca)"
+ },
+ {
+  "src": "cz_raw/Pifia dado normal.png",
+  "dst": "assets/cazador/symbols/pifia-oro.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 1: calavera dorada; damero falso → alfa (croma), oro ×0.9, contorno oscuro marcado"
+ },
+ {
+  "src": "cz_raw/Exito dado normal.png",
+  "dst": "assets/cazador/symbols/exito-oro.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 8–9: diana dorada; damero falso → alfa (croma), oro ×0.9, contorno oscuro marcado"
+ },
+ {
+  "src": "cz_raw/Critico Dado normal.png",
+  "dst": "assets/cazador/symbols/critico-oro.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Normal 10: diana con impactos; damero falso → alfa (croma), oro ×0.9, contorno oscuro marcado"
+ },
+ {
+  "src": "cz_raw/Pifia Dado Stress.png",
+  "dst": "assets/cazador/symbols/estres-pifia.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Estrés 1: exclamación agrietada; damero falso → alfa (oscuridad), borde claro sutil"
+ },
+ {
+  "src": "cz_raw/Exito dado de stress.png",
+  "dst": "assets/cazador/symbols/estres-exito.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Estrés 8–9: diana agrietada; damero falso → alfa (oscuridad), borde claro sutil"
+ },
+ {
+  "src": "cz_raw/Exito critico Dado Stress.png",
+  "dst": "assets/cazador/symbols/estres-critico.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "Estrés 10: puño (alfa real; grietas transparentes), borde claro sutil"
+ },
+ {
+  "src": "cz_raw/Dado normal textura.png",
+  "dst": "assets/cazador/body-normal.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "granito (gamma 1.2 ×0.8: el oro destaca); recorte cuadrado central"
+ },
+ {
+  "src": "cz_raw/Dado de stress textura.png",
+  "dst": "assets/cazador/body-estres.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "metal amarillo oxidado (×0.95); recorte cuadrado central"
+ },
+ {
+  "src": "assets_raw/veritas/pifia.png",
+  "dst": "assets/veritas/symbols/pifia.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "pifia (1): círculo azul roto con marco plateado; recortado, centrado, contorno sutil"
+ },
+ {
+  "src": "assets_raw/veritas/exito.png",
+  "dst": "assets/veritas/symbols/exito.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "éxito (8–9): visto en anillo; damero falso eliminado; recortado, centrado, contorno sutil"
+ },
+ {
+  "src": "assets_raw/veritas/critico.png",
+  "dst": "assets/veritas/symbols/critico.webp",
+  "size": [
+   512,
+   512
+  ],
+  "note": "crítico (10): ojo con estrella; recortado, centrado, contorno sutil"
+ }
+]

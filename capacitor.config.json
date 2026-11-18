@@ -1,0 +1,14 @@
+{
+  "appId": "com.tirada.app",
+  "appName": "Tirada",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": true,
+    "backgroundColor": "#0d0f12"
+  },
+  "backgroundColor": "#0d0f12"
+}

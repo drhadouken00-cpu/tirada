@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121418" />
+  <meta name="description" content="Tirada — dados 3D para juegos de rol, en español." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tirada" />
+  <title>Tirada · Dados para rol</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#prep">Saltar a la preparación</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="Tirada">
+      <span class="brand-mark" aria-hidden="true">⬢</span><span class="brand-name">Tirada</span>
+    </div>
+    <div id="current-game" class="current-game" aria-live="off"></div>
+    <div class="top-actions">
+      <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" title="Sonido">
+        <span aria-hidden="true" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span><span class="lbl">Sonido</span>
+      </button>
+      <button id="btn-history" class="icon-btn" type="button" aria-haspopup="dialog" title="Historial">
+        <span aria-hidden="true" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="lbl">Historial</span>
+      </button>
+      <button id="btn-settings" class="icon-btn" type="button" aria-haspopup="dialog" title="Ajustes">
+        <span aria-hidden="true" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="lbl">Ajustes</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="games" class="games" aria-label="Juegos">
+      <h2 class="panel-title">Juegos</h2>
+      <ul id="game-list" class="game-list" role="list"></ul>
+    </nav>
+
+    <main class="stage" id="stage">
+      <div id="tapete" class="tapete" role="img" aria-label="Tapete con los dados lanzados"></div>
+      <section id="board" class="board" aria-label="Sistema del juego" hidden></section>
+      <div id="stage-msg" class="stage-msg" role="status" hidden></div>
+      <div id="stage-cue" class="stage-cue" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span>Lanzando…</div>
+      <section id="result" class="result" aria-labelledby="result-headline" hidden>
+        <div class="result-top">
+          <div class="result-head">
+            <p id="result-label" class="result-label"></p>
+            <p id="result-headline" class="result-headline"></p>
+            <p id="result-subline" class="result-subline"></p>
+          </div>
+          <button type="button" id="result-more" class="result-more" aria-expanded="false" aria-controls="result-body">Detalles</button>
+          <button type="button" id="result-close" class="result-close" aria-label="Ocultar resultado">×</button>
+        </div>
+        <div id="result-body" class="result-body">
+          <div id="result-actions" class="result-actions" hidden></div>
+          <ul id="result-dice" class="result-dice" aria-label="Detalle por dado"></ul>
+          <div id="result-colors" class="result-colors" aria-label="Desglose por color"></div>
+          <details class="result-explain">
+            <summary>Cómo se ha calculado</summary>
+            <ul id="result-explain"></ul>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <aside id="prep" class="prep" aria-label="Preparación de la tirada" tabindex="-1">
+      <div class="sheet-head">
+        <button id="sheet-toggle" class="sheet-toggle" type="button" aria-expanded="false" aria-controls="prep-body">
+          <span class="grip" aria-hidden="true"></span>
+          <span id="sheet-summary">Preparación</span>
+        </button>
+        <button id="btn-roll" class="roll-btn" type="button" aria-keyshortcuts="Space">Lanzar</button>
+      </div>
+      <div id="prep-body" class="prep-body"></div>
+    </aside>
+  </div>
+
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="dlg-history" class="dlg" aria-labelledby="h-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="h-title">Historial</h2>
+      <button class="icon-btn" value="close" aria-label="Cerrar">×</button>
+    </form>
+    <div class="dlg-body">
+      <label class="field"><span>Buscar</span>
+        <input id="history-search" type="search" placeholder="Juego, set, dados, resultado, fecha…" />
+      </label>
+      <ol id="history-list" class="history-list"></ol>
+      <button id="history-clear" type="button" class="btn danger">Borrar historial</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-settings" class="dlg" aria-labelledby="s-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="s-title">Ajustes</h2>
+      <button class="icon-btn" value="close" aria-label="Cerrar">×</button>
+    </form>
+    <div class="dlg-body" id="settings-body"></div>
+  </dialog>
+
+  <dialog id="dlg-saveset" class="dlg small" aria-labelledby="ss-title">
+    <form method="dialog" id="saveset-form">
+      <div class="dlg-head"><h2 id="ss-title">Guardar set</h2></div>
+      <div class="dlg-body">
+        <label class="field"><span>Nombre del set</span>
+          <input id="saveset-name" required maxlength="40" autocomplete="off" />
+        </label>
+        <label class="check"><input type="checkbox" id="saveset-game" checked /> Asignar a este juego</label>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    (function () {
+      var isNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+        && window.Capacitor.isNativePlatform();
+      if (!('serviceWorker' in navigator) || isNative) return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register(new URL('./sw.js', document.baseURI)).catch(function () {});
+      });
+    })();
+  </script>
+  <!-- Navegador / WebView demasiado antiguo (sin módulos ES2022 o WebGL2): aviso en vez de pantalla en blanco -->
+  <script>
+    setTimeout(function () {
+      if (window.__tirada) return;
+      var d = document.createElement('div');
+      d.setAttribute('role', 'alert');
+      d.style.cssText = 'position:fixed;inset:auto 12px 12px 12px;z-index:999;background:#3a1d1f;color:#fff;padding:14px;border-radius:10px;font:15px system-ui,sans-serif';
+      d.textContent = 'Tirada no ha podido arrancar en este navegador. Actualiza Chrome o «Android System WebView» (versión 94 o superior, con WebGL 2) y vuelve a abrir la app.';
+      document.body.appendChild(d);
+    }, 10000);
+  </script>
+</body>
+</html>

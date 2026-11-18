@@ -1,0 +1,29 @@
+{
+  "name": "tirada",
+  "version": "0.1.0",
+  "description": "Tirada \u2014 dados 3D para juegos de rol",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/generate-precache.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "android:sync": "vite build && cap sync android",
+    "android:apk": "vite build && cap sync android && cd android && JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64} ANDROID_HOME=${ANDROID_HOME:-/opt/android-sdk} ./gradlew clean assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Tirada-debug.apk"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^7.6.9",
+    "@capacitor/core": "^7.6.9",
+    "cannon-es": "^0.20.0",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.9",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
+  },
+  "type": "module",
+  "private": true
+}
