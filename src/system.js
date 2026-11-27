@@ -34,7 +34,8 @@ export function effectiveParams(game, raw) {
 export function clampSystem(game, raw) {
   const out = { ...raw, _on: { ...(raw._on || {}) } };
   for (const inp of game.system || []) {
-    if (inp.type === 'number' || inp.type === 'ladder') {
+    const numericSelect = inp.type === 'select' && (inp.numeric || inp.options?.every((o) => typeof o.value === 'number'));
+    if (inp.type === 'number' || inp.type === 'ladder' || numericSelect) {
       let v = Math.round(Number(out[inp.id]));
       if (!Number.isFinite(v)) v = inp.default;
       out[inp.id] = Math.max(inp.min ?? -Infinity, Math.min(inp.max ?? Infinity, v));

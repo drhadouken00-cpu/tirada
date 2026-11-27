@@ -13,8 +13,8 @@
  *  - 'v5'      Vampiro 5ª (oficial): 6+ éxito, parejas de 10 = 4 éxitos,
  *              crítico sucio (Hambre), fallo bestial (calavera de Hambre), dificultad
  *  - 'rouse'   chequeo de Despertar (V5): 6+ superado
- *  - 'wod'     Mundo de Tinieblas · Sistema Estándar v0.1 (8–10 éxito, el 10 se repite,
- *              la dificultad resta dados). Mecánica en wod.js; aquí, presentación.
+ *  - 'wod'     El Réquiem / sistema compartido (8–10 éxito, un éxito por dado, la
+ *              dificultad resta dados; dado de azar si la reserva queda en 0). Mecánica en wod.js.
  *  - 'wyrd'    lanzador de Wyrd: suma de dF blancos + suma de dF negros (sin más reglas; ver wyrd.js)
  *  - 'pending' reglas pendientes de definir: sólo se muestran valores
  *
@@ -396,10 +396,10 @@ function plural(word, n) {
 }
 export { plural as _plural };
 
-// ------------------------------------------------------------------ Mundo de Tinieblas · Sistema Estándar v0.1
+// ------------------------------------------------------------------ El Réquiem · sistema compartido (wod.js)
 /**
- * Presenta una tirada WoD (estado de wod.js) con el formato común de resultados.
- * @param {object} st  { mode, pool, dice:[{chain, willpower?}], willpowerUsed, noRoll? }
+ * Presenta una tirada del sistema compartido (estado de wod.js) con el formato común de resultados.
+ * @param {object} st  { mode, pool, dice:[{chain, willpower?, chance?, special?}], willpowerUsed, noRoll? }
  * @param {{color?:string, colorName?:string, tracker?:{current:number,max:number}|null}} [o]
  */
 export function interpretWod(st, { color = 'negro', colorName = color, tracker = null } = {}) {
@@ -424,12 +424,14 @@ export function interpretWod(st, { color = 'negro', colorName = color, tracker =
     d.chain.forEach((v, k) => {
       const tags = [];
       if (d.special && sn) tags.push(sn.label);
+      if (d.chance) tags.push('dado de azar');
       if (st.mode !== 'iniciativa') {
-        if (isCrit(v)) tags.push('éxito crítico'); else if (isSuccess(v)) tags.push('éxito');
+        if (isSuccess(v, !!d.chance)) tags.push(isCrit(v) ? 'éxito (10)' : 'éxito');
+        else if (d.chance && v !== WOD_RULES.botch.face) tags.push('sin éxito (azar)');
         if (k > 0) tags.push('repetición del 10');
       }
       if (d.willpower && k === 0) tags.push('Voluntad');
-      perDie.push(mk(v, tags, { die: i, step: k, ...look }));
+      perDie.push(mk(v, tags, { die: i, step: k, chance: !!d.chance, ...look }));
     });
   });
   const chains = st.dice.filter((d) => d.chain.length > 1).map((d) => chainText(d.chain));
@@ -448,42 +450,55 @@ export function interpretWod(st, { color = 'negro', colorName = color, tracker =
   if (c.specialFail) live.filter((d) => d.special && d.value === WOD_RULES.botch.face && d.step === 0).forEach((d) => d.tags.push(sn.fail));
   if (c.dirty) live.filter((d) => d.special && isCrit(d.value)).forEach((d) => d.tags.push(sn.dirty));
   explanation.push(`Reserva: ${pool.formula}.`);
-  if (sn) explanation.push(`${sn.label} ${sn.stat}: ${sn.count} de ${st.dice.length} ${st.dice.length === 1 ? 'dado es' : 'dados son'} de ${sn.label}`
-    + `${sn.assetsPending ? ' (aspecto provisional: assets pendientes)' : ''}; explotan en 10 igual y sus repeticiones siguen siendo de ${sn.label}.`);
-  explanation.push(`Éxitos: 8 y 9 = éxito, 10 = éxito crítico → ${c.successes} ${c.successes === 1 ? 'éxito' : 'éxitos'}${c.crits ? ` (incluye ${c.crits} ${c.crits === 1 ? 'diez' : 'dieces'})` : ''}.`);
-  if (chains.length) explanation.push(`Cada 10 cuenta como éxito y se vuelve a tirar (8–10 añade otro éxito; otro 10 se repite de nuevo): ${chains.join(' · ')}.`);
+  if (pool.chance) explanation.push(WOD_RULES.chanceDie.assumption);
+  if (sn && sn.count) {
+    const how = sn.extraParam
+      ? `${sn.label} + permanentes = ${sn.stat}`
+      : `${sn.label} ${sn.stat}`;
+    explanation.push(`${how}: ${sn.count} de ${st.dice.length} ${st.dice.length === 1 ? 'dado es' : 'dados son'} especiales (sustituyen dados ordinarios, no aumentan la reserva).`);
+  }
+  if (pool.chance) {
+    explanation.push(`Éxitos (dado de azar): sólo el 10 es éxito → ${c.successes} ${c.successes === 1 ? 'éxito' : 'éxitos'}.`);
+  } else {
+    explanation.push(`Éxitos: 8, 9 o 10 = un éxito por dado (el 1 no cancela éxitos) → ${c.successes} ${c.successes === 1 ? 'éxito' : 'éxitos'}${c.crits ? ` (incluye ${c.crits} ${c.crits === 1 ? 'diez' : 'dieces'})` : ''}.`);
+  }
+  if (chains.length) explanation.push(`Repeticiones del 10: ${chains.join(' · ')}.`);
   if (st.willpowerUsed) {
     const n = st.willpowerIndices?.length || 0;
     explanation.push(`Voluntad gastada: ${n} ${n === 1 ? 'dado fallido repetido' : 'dados fallidos repetidos'} (máx. ${WOD_RULES.willpower.rerollMax}).`);
   }
-  if (c.outcome === 'exito') explanation.push('Con un éxito basta: la acción se consigue; los éxitos adicionales indican calidad, rapidez o efecto superior.');
-  if (c.dirty) explanation.push(`${sn.dirty}: hay éxito y algún dado de ${sn.label} muestra 10 → se consigue, pero ${sn.force} influye en cómo ocurre.`);
-  if (c.outcome === 'exito') { /* ya explicado */ } else if (c.outcome === 'especial') explanation.push(`${sn.fail}: 0 éxitos y algún dado de ${sn.label} muestra 1 → ${sn.force} toma el control (prevalece sobre la Pifia).`);
-  else if (c.outcome === 'pifia') explanation.push('Pifia (regla provisional): 0 éxitos y al menos un 1 → fallo con consecuencia adicional.');
-  else explanation.push('0 éxitos: fallo (la intención no se consigue).');
+  if (c.outcome === 'exito') explanation.push('Con un éxito basta: la acción se consigue; los éxitos adicionales pueden importar en el daño o en la calidad narrativa.');
+  if (c.dirty) explanation.push(`Hay un 10 en un dado especial. El documento deja pendientes las consecuencias exactas de los dieces bajo el umbral 8–10; se señala, pero el resultado sigue siendo un éxito.`);
+  if (c.outcome === 'exito') { /* ya explicado */ }
+  else if (c.outcome === 'especial') explanation.push(`${sn.fail}: 0 éxitos y algún dado de ${sn.label} muestra 1 → ${sn.force} toma el control (prevalece sobre la Pifia).`);
+  else if (c.outcome === 'pifia') explanation.push('Pifia: 0 éxitos y al menos un 1. El 1 nunca cancela éxitos.');
+  else explanation.push('0 éxitos: fallo (la acción no se consigue).');
   const sub = [`${c.successes} ${c.successes === 1 ? 'éxito' : 'éxitos'}`];
-  if (st.mode === 'normal') sub.push(`${pool.dice} ${pool.dice === 1 ? 'dado' : 'dados'} (dificultad ${pool.difficulty})`);
+  if (st.mode === 'normal') {
+    if (pool.chance) sub.push(`dado de azar (reserva ${pool.raw} tras dificultad ${pool.difficulty})`);
+    else sub.push(`${pool.dice} ${pool.dice === 1 ? 'dado' : 'dados'} (dificultad ${pool.difficulty})`);
+  }
   if (sn && sn.count) sub.push(`${sn.count} de ${sn.label}`);
-  if (c.dirty) sub.push(`${sn.force} influye en cómo ocurre`);
+  if (c.dirty) sub.push(`${sn.dirty} (consecuencias pendientes)`);
   if (c.outcome === 'especial') sub.push(`${sn.force} toma el control`);
   if (chains.length) sub.push(`10 repetidos: ${chains.join(' · ')}`);
   let recovery = null;
   if (st.mode === 'virtud' || st.mode === 'vicio') {
     recovery = recoverWillpower(st.mode, c.successes, tracker);
-    const what = st.mode === 'virtud' ? 'toda la Voluntad' : `${WOD_RULES.viceRecover} punto de Voluntad`;
-    if (recovery.text) { sub.push(recovery.text); explanation.push(`${modeLabel} (${pool.trait}): con al menos un éxito se recupera ${what}.`); }
+    if (recovery.text) { sub.push(recovery.text); explanation.push(`${modeLabel} (${pool.trait}): ${recovery.text}.`); }
     else explanation.push(`${modeLabel} (${pool.trait}): sin éxitos no se recupera Voluntad.`);
   }
   if (st.willpowerUsed) sub.push('Voluntad gastada');
   return {
     ...base,
-    headline: c.dirty ? sn.dirty : c.outcome === 'exito' ? 'Éxito' : c.outcome === 'especial' ? sn.fail : c.outcome === 'pifia' ? 'Pifia' : 'Fallo',
-    headlineLabel: (st.mode === 'normal' ? modeLabel : `${modeLabel}: ${pool.trait}`) + (c.outcome === 'pifia' ? ' · Pifia provisional' : ''),
-    provisional: c.outcome === 'pifia',
+    headline: c.outcome === 'exito' ? 'Éxito' : c.outcome === 'especial' ? sn.fail : c.outcome === 'pifia' ? 'Pifia' : 'Fallo',
+    headlineLabel: st.mode === 'normal' ? (pool.chance ? 'Dado de azar' : modeLabel) : `${modeLabel}: ${pool.trait}`,
+    provisional: false,
+    chance: !!pool.chance,
     outcome: c.outcome === 'exito' ? (c.crits ? 'critico' : 'exito') : c.outcome === 'pifia' || c.outcome === 'especial' ? 'fracaso' : 'fallo',
     wodOutcome: c.outcome, successes: c.successes, crits: c.crits, botch: c.botch, total: c.successes,
     dirty: c.dirty, specialFail: c.specialFail, supernatural: sn,
-    subline: sub.join(' · ') + (c.outcome === 'pifia' ? ' · pifia provisional' : ''), recovery,
+    subline: sub.join(' · '), recovery,
     perDie, byColor: breakdownByColor(live, false), explanation, chains,
   };
 }

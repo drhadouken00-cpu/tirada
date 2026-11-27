@@ -45,9 +45,11 @@ function field(app, inp, params, locked) {
   const set = (v) => app.setSystem({ [inp.id]: v });
   let control;
   if (inp.type === 'select') {
+    const selected = String(params[inp.id]);
+    const numeric = inp.numeric || inp.options.every((o) => typeof o.value === 'number');
     control = h('select', { id, 'aria-label': inp.label, disabled: !on || locked },
-      ...inp.options.map((o) => h('option', { value: o.value, selected: o.value === params[inp.id] }, o.label)));
-    control.addEventListener('change', () => set(control.value));
+      ...inp.options.map((o) => h('option', { value: o.value, selected: String(o.value) === selected }, o.label)));
+    control.addEventListener('change', () => set(numeric ? Number(control.value) : control.value));
   } else if (inp.type === 'toggle') {
     control = h('input', { id, type: 'checkbox', checked: !!params[inp.id], disabled: locked });
     control.addEventListener('change', () => set(control.checked));

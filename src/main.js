@@ -507,7 +507,7 @@ app.replayFromHistory = (entry) => {
 };
 
 
-// ------------------------------------------------------------------ Mundo de Tinieblas (Sistema Estándar v0.1)
+// ------------------------------------------------------------------ El Réquiem · sistema compartido de tiradas
 /**
  * Tirada WoD: el RNG decide TODO (reserva + repeticiones de cada 10) antes de animar.
  * Animación por oleadas: oleada 0 = reserva; oleada k = repetición k de los 10 (dados nuevos
@@ -586,7 +586,7 @@ function recordWod(result, extraLabel = null) {
 function showWodResult(result) {
   renderResult(app.state.game, result);
   renderWodActions(result);
-  announce(spokenSummary(result, app.state.game.name) + (result.chains.length ? ` Repeticiones del 10: ${result.chains.join('; ')}.` : ''));
+  announce(spokenSummary(result, app.state.game.name) + (result.chains?.length ? ` Repeticiones del 10: ${result.chains.join('; ')}.` : ''));
 }
 
 async function rollWod() {
@@ -594,7 +594,7 @@ async function rollWod() {
   if (s.rolling) return;
   if (applySystemToGroups()) renderPrep(app);
   const params = effectiveParams(s.game, s.params);
-  // 1) RNG: reserva + cadenas de 10 (antes de cualquier física)
+  // 1) RNG: reserva (y explosiones, si las hubiera) antes de cualquier física
   const sn = s.game.supernatural || null;
   const state = planWodState(params, { supernatural: sn });
   if (state.supernatural) state.supernatural.colorName = colorName(s.game, sn.color);

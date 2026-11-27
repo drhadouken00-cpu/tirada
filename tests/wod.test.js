@@ -12,7 +12,7 @@ import { normalizeSystem, effectiveParams, clampSystem } from '../src/system.js'
 const seq = (...v) => { let i = 0; return () => { if (i >= v.length) throw new Error('secuencia agotada'); return v[i++]; }; };
 const st = (mode, ...chains) => ({ mode, pool: poolFor({ modo: mode }), dice: chains.map((c) => ({ chain: c })), willpowerUsed: false });
 
-describe('Mundo de Tinieblas · Sistema Estándar v0.1', () => {
+describe('El Réquiem · sistema de tiradas v1.0', () => {
   it('juegos que lo usan: Réquiem, Wraith: Ruido, Hombre Lobo: Cacería, Cazador, Veritas', () => {
     const ids = GAMES.filter((g) => g.rule.kind === 'wod').map((g) => g.id).sort();
     expect(ids).toEqual(['cazador', 'hl', 'requiem', 'veritas', 'wraith']);
@@ -25,82 +25,93 @@ describe('Mundo de Tinieblas · Sistema Estándar v0.1', () => {
     expect(getGame('wraith').groupsFromSystem({ modo: 'normal', atributo: 2, habilidad: 2, dificultad: 0 })[0].color).toBe('ruido');
   });
 
-  it('dificultad: resta dados (Reserva final = básica − dificultad), nombres 0–5', () => {
+  it('dificultad: selector 0–5 que resta dados (reserva X − dificultad Y = Z dados)', () => {
     expect(finalPool(5, 2)).toBe(3);
     const p = poolFor({ modo: 'normal', entrada: 'rasgos', atributo: 3, habilidad: 2, dificultad: 2 });
     expect(p.base).toBe(5);
     expect(p.dice).toBe(3);
-    expect(p.formula).toContain('Difícil');
-    expect(poolFor({ modo: 'normal', entrada: 'directa', reserva: 7, dificultad: 1 }).dice).toBe(6);
-    expect(WOD_RULES.difficulties.map((d) => d.label)).toEqual(['Normal', 'Complicada', 'Difícil', 'Muy difícil', 'Improbable', 'Casi imposible']);
-    // El objetivo no cambia: 8 sigue siendo éxito con dificultad 5
+    expect(p.formula).toBe('3 + 2 = 5 − dificultad 2 = 3 dados');
+    expect(poolFor({ modo: 'normal', entrada: 'directa', reserva: 7, dificultad: 1 }).formula).toBe('reserva 7 − dificultad 1 = 6 dados');
+    expect(WOD_RULES.difficulties.map((d) => d.value)).toEqual([0, 1, 2, 3, 4, 5]);
+    const inp = getGame('requiem').system.find((i) => i.id === 'dificultad');
+    expect(inp.type).toBe('select');
+    expect(inp.options.map((o) => o.value)).toEqual([0, 1, 2, 3, 4, 5]);
+    // El umbral no cambia: 8 sigue siendo éxito con dificultad 5
     expect(countSuccesses([{ chain: [8] }]).successes).toBe(1);
   });
 
-  it('reserva 0 o menos: no se tira y se explica por qué', () => {
+  it('reserva 0 o menos: dado de azar (sólo el 10 es éxito, un 1 es pifia)', () => {
     const p = { modo: 'normal', entrada: 'rasgos', atributo: 1, habilidad: 1, dificultad: 2 };
-    expect(poolFor(p).canRoll).toBe(false);
-    const s = planWodState(p, { roll: () => { throw new Error('no debe tirar'); } });
-    expect(s.noRoll).toBe(true);
-    expect(s.dice).toEqual([]);
-    const r = interpretWod(s);
-    expect(r.headline).toBe('Sin tirada');
-    expect(r.explanation.join(' ')).toContain('mejorar las circunstancias');
-    expect(poolFor({ ...p, dificultad: 3 }).dice).toBe(0); // nunca negativo
-    expect(getGame('requiem').groupsFromSystem(p)).toEqual([]);
+    const pool = poolFor(p);
+    expect(pool.chance).toBe(true);
+    expect(pool.canRoll).toBe(true);
+    expect(pool.dice).toBe(1);
+    expect(pool.raw).toBe(0);
+    expect(pool.formula).toBe('1 + 1 = 2 − dificultad 2 = 0 → dado de azar');
+    const fail = interpretWod(planWodState(p, { roll: seq(8) })); // 8 no basta en el dado de azar
+    expect(fail.wodOutcome).toBe('fallo');
+    expect(fail.headline).toBe('Fallo');
+    expect(fail.explanation.join(' ')).toMatch(/dado de azar/i);
+    const ok = interpretWod(planWodState(p, { roll: seq(10) }));
+    expect(ok.wodOutcome).toBe('exito');
+    expect(ok.successes).toBe(1);
+    const botch = interpretWod(planWodState(p, { roll: seq(1) }));
+    expect(botch.wodOutcome).toBe('pifia');
+    expect(poolFor({ ...p, dificultad: 3 }).raw).toBe(-1);
+    expect(poolFor({ ...p, dificultad: 3 }).dice).toBe(1);
+    expect(getGame('requiem').groupsFromSystem(p)).toEqual([{ type: 'd10', count: 1, color: 'negro' }]);
   });
 
-  it('éxitos: 8 y 9 éxito, 10 éxito crítico, 1–7 nada; con uno basta', () => {
+  it('éxitos: 8, 9 o 10 = un éxito por dado, 1–7 nada; con uno basta', () => {
     const c = countSuccesses([[2], [4], [8]].map((chain) => ({ chain })));
     expect(c.successes).toBe(1);
     expect(c.outcome).toBe('exito');
+    expect(countSuccesses([{ chain: [10] }]).successes).toBe(1);
     const r = interpretWod(st('normal', [7], [8], [9]));
     expect(r.successes).toBe(2);
     expect(r.headline).toBe('Éxito');
     expect(countSuccesses([[7], [6], [5]].map((chain) => ({ chain }))).outcome).toBe('fallo');
   });
 
-  it('10 encadenado: cuenta, se repite y vuelve a repetirse (10 → 10 → 8 = 3 éxitos)', () => {
-    expect(chainFrom(10, seq(10, 8))).toEqual([10, 10, 8]);
-    expect(chainFrom(10, seq(3))).toEqual([10, 3]);
+  it('el 10 cuenta como un éxito y no se vuelve a tirar', () => {
+    expect(WOD_RULES.explodeFaces).toEqual([]);
+    expect(chainFrom(10, seq(8))).toEqual([10]);
     expect(chainFrom(9, seq())).toEqual([9]);
-    const dice = decideDice(3, { roll: seq(10, 10, 8, 2, 5) }); // el RNG decide cada cadena completa antes de animar
-    expect(dice.map((d) => d.chain)).toEqual([[10, 10, 8], [2], [5]]);
-    const c = countSuccesses(dice);
-    expect(c.successes).toBe(3);
-    expect(c.crits).toBe(2);
-    expect(chainText(dice[0].chain)).toBe('10 → 10 → 8');
+    const dice = decideDice(3, { roll: seq(10, 8, 2) });
+    expect(dice.map((d) => d.chain)).toEqual([[10], [8], [2]]);
+    expect(countSuccesses(dice).successes).toBe(2);
     const r = interpretWod({ mode: 'normal', pool: poolFor({ atributo: 2, habilidad: 1 }), dice });
-    expect(r.chains).toEqual(['10 → 10 → 8']);
-    expect(r.perDie.filter((d) => d.tags.includes('repetición del 10'))).toHaveLength(2);
-    // Oleadas de animación: 3 dados, luego 1, luego 1 (los valores visibles = registrados)
-    expect(wavesFor(dice).map((w) => w.map((e) => e.value))).toEqual([[10, 2, 5], [10], [8]]);
+    expect(r.chains).toEqual([]);
+    expect(r.perDie.filter((d) => d.tags.includes('repetición del 10'))).toHaveLength(0);
+    expect(wavesFor(dice).map((w) => w.map((e) => e.value))).toEqual([[10, 8, 2]]);
   });
 
-  it('fallo y Pifia (provisional): 0 éxitos + algún 1', () => {
+  it('fallo y Pifia: 0 éxitos + algún 1; el 1 no cancela éxitos', () => {
     const f = interpretWod(st('normal', [2], [5], [7]));
     expect(f.wodOutcome).toBe('fallo');
     const p = interpretWod(st('normal', [1], [4], [6]));
     expect(p.wodOutcome).toBe('pifia');
     expect(p.headline).toBe('Pifia');
-    expect(p.headlineLabel).toContain('provisional');
-    expect(interpretWod(st('normal', [1], [8])).wodOutcome).toBe('exito'); // con éxito no hay pifia
+    expect(p.provisional).toBe(false);
+    expect(p.headlineLabel).not.toContain('provisional');
+    expect(p.explanation.join(' ')).toMatch(/nunca cancela/i);
+    expect(interpretWod(st('normal', [1], [8])).wodOutcome).toBe('exito');
   });
 
   it('Voluntad: hasta 3 dados normales fallidos, una vez por tirada, con nuevos valores del RNG', () => {
-    const s = st('normal', [1], [8], [3], [10, 4], [5], [2]);
+    const s = st('normal', [1], [8], [3], [10], [5], [2]);
     expect(willpowerCandidates(s.dice)).toEqual([0, 2, 4, 5]);
     expect(autoPickWillpower(s.dice)).toEqual([0, 5, 2]); // los más bajos: 1, 2, 3
     expect(() => applyWillpower(s, [0, 2, 4, 5])).toThrow(/máximo 3/i);
     expect(() => applyWillpower(s, [1])).toThrow(/fallido/);
     expect(() => applyWillpower(s, [3])).toThrow(/fallido/);
-    const n = applyWillpower(s, [0, 5, 2], { roll: seq(9, 10, 8, 3) });
+    const n = applyWillpower(s, [0, 5, 2], { roll: seq(9, 10, 3) });
     expect(n.dice[0].chain).toEqual([9]);
-    expect(n.dice[5].chain).toEqual([10, 8]);                 // el 10 repetido también se repite
+    expect(n.dice[5].chain).toEqual([10]);                    // el 10 es un éxito y no se encadena
     expect(n.dice[2].chain).toEqual([3]);
     expect(n.dice[0].willpower).toEqual({ from: 1 });
     expect(n.dice[1].chain).toEqual([8]);                     // los demás no cambian
-    expect(countSuccesses(n.dice).successes).toBe(5); // 9 · 8 · 10→4 · 10→8
+    expect(countSuccesses(n.dice).successes).toBe(4); // 9 · 8 · 10 · 10
     expect(n.willpowerUsed).toBe(true);
     expect(() => applyWillpower(n, [4])).toThrow(/ya gastada/i);
     expect(canSpendWillpower(n).ok).toBe(false);
@@ -117,7 +128,7 @@ describe('Mundo de Tinieblas · Sistema Estándar v0.1', () => {
     expect(pv.trait).toBe('Caridad');
     expect(recoverWillpower('virtud', 1, { current: 1, max: 5 }).tracker.current).toBe(5);
     expect(recoverWillpower('virtud', 0, { current: 1, max: 5 }).tracker.current).toBe(1);
-    expect(recoverWillpower('vicio', 2, { current: 1, max: 5 }).tracker.current).toBe(2);
+    expect(recoverWillpower('vicio', 2, { current: 1, max: 5 }).tracker.current).toBe(3); // cada éxito, 1 punto
     expect(recoverWillpower('vicio', 1, { current: 5, max: 5 }).tracker.current).toBe(5);
     const v = interpretWod({ mode: 'virtud', pool: pv, dice: [{ chain: [2] }, { chain: [9] }, { chain: [3] }] });
     expect(v.subline).toContain('TODA la Voluntad');
@@ -148,7 +159,8 @@ describe('Mundo de Tinieblas · Sistema Estándar v0.1', () => {
     // Ajustar a mano el número de dados → reserva directa equivalente
     expect(g.systemFromGroups([{ type: 'd10', count: 6, color: 'negro' }], { modo: 'normal', dificultad: 1, atributo: 2, habilidad: 2 }))
       .toEqual({ entrada: 'directa', reserva: 7 });
-    expect(g.boardInfo(effectiveParams(g, raw))[0]).toBe('Reserva final: 2 + 2 = 4 − Dificultad 0 (Normal) = 4 dados');
+    expect(g.boardInfo(effectiveParams(g, raw))[0]).toBe('Reserva final: 2 + 2 = 4 − dificultad 0 = 4 dados');
+    expect(g.system.find((i) => i.id === 'resolucion').label).toBe('Aplomo');
   });
 
   describe('capa sobrenatural (Hambre, Rabia, Obsesión, Estrés)', () => {
@@ -188,29 +200,47 @@ describe('Mundo de Tinieblas · Sistema Estándar v0.1', () => {
       expect(v.dice.some((d) => d.special)).toBe(false);
       expect(getGame('requiem').groupsFromSystem({ modo: 'virtud', nivelVirtud: 3, hambre: 5 }).every((g) => g.color === 'negro')).toBe(true);
     });
-    it('el dado especial explota en 10 y sus repeticiones siguen siendo especiales', () => {
-      const s = planWodState(N({ reserva: 2, rabia: 1 }), { roll: seq(4, 10, 10, 8), supernatural: sn('hl') });
-      expect(s.dice[1]).toEqual({ chain: [10, 10, 8], special: true });
+    it('el dado especial no explota: un 10 es un éxito y sigue siendo especial', () => {
+      const s = planWodState(N({ reserva: 2, rabia: 1 }), { roll: seq(4, 10), supernatural: sn('hl') });
+      expect(s.dice[1]).toEqual({ chain: [10], special: true });
       const r = interpretWod(s);
       expect(r.perDie.filter((d) => d.die === 1).every((d) => d.special && d.color === 'rabia')).toBe(true);
-      expect(r.successes).toBe(3);
+      expect(r.successes).toBe(1);
     });
-    it('éxito sucio: ≥1 éxito y algún 10 en un dado especial (incl. repeticiones)', () => {
+    it('un 10 en dado especial se señala, pero el resultado sigue siendo Éxito (consecuencias pendientes)', () => {
       const mk = (...dice) => ({ mode: 'normal', pool: poolFor(N()), willpowerUsed: false, dice,
         supernatural: { ...sn('requiem'), stat: 1, count: 1 } });
-      const r = interpretWod(mk({ chain: [8] }, { chain: [10, 3], special: true }));
+      const r = interpretWod(mk({ chain: [8] }, { chain: [10], special: true }));
       expect(r.dirty).toBe(true);
-      expect(r.headline).toBe('Crítico sucio');
-      expect(r.subline).toMatch(/la Bestia influye en cómo ocurre/);
-      // 10 en una repetición del dado especial también cuenta
-      expect(countSuccesses([{ chain: [8, 10, 2], special: true }]).dirty).toBe(true);
-      // 10 sólo en dado normal → éxito limpio
-      const clean = interpretWod(mk({ chain: [10, 2] }, { chain: [8], special: true }));
+      expect(r.headline).toBe('Éxito');
+      expect(r.subline).toMatch(/pendientes/);
+      const clean = interpretWod(mk({ chain: [10] }, { chain: [8], special: true }));
       expect(clean.dirty).toBe(false);
       expect(clean.headline).toBe('Éxito');
-      const w = interpretWod({ ...mk({ chain: [9] }, { chain: [10, 4], special: true }), supernatural: { ...sn('wraith'), stat: 1, count: 1 } });
-      expect(w.headline).toBe('Éxito sucio');
-      expect(w.subline).toMatch(/la Obsesión influye/);
+      const w = interpretWod({ ...mk({ chain: [9] }, { chain: [10], special: true }), supernatural: { ...sn('wraith'), stat: 1, count: 1 } });
+      expect(w.headline).toBe('Éxito');
+      expect(w.dirty).toBe(true);
+    });
+    it('Réquiem: dados rojos = mín(reserva, Hambre + rojos permanentes)', () => {
+      const g = getGame('requiem');
+      expect(g.system.some((i) => i.id === 'rojosPermanentes')).toBe(true);
+      expect(g.system.find((i) => i.id === 'rojosPermanentes').max).toBe(4);
+      expect(getGame('hl').system.some((i) => i.id === 'rojosPermanentes')).toBe(false);
+      const s = planWodState(N({ reserva: 5, hambre: 2, rojosPermanentes: 2 }), { roll: () => 5, supernatural: sn('requiem') });
+      expect(s.supernatural.stat).toBe(4);
+      expect(s.supernatural.count).toBe(4);
+      expect(s.dice.filter((d) => d.special).length).toBe(4);
+      const s2 = planWodState(N({ reserva: 3, hambre: 5, rojosPermanentes: 4 }), { roll: () => 5, supernatural: sn('requiem') });
+      expect(s2.supernatural.stat).toBe(9);
+      expect(s2.dice.every((d) => d.special)).toBe(true);
+      expect(s2.dice.length).toBe(3);
+      expect(g.groupsFromSystem(N({ hambre: 2, rojosPermanentes: 1 }))).toEqual([
+        { type: 'd10', count: 2, color: 'negro' }, { type: 'd10', count: 3, color: 'rojo' }]);
+      const ch = planWodState({ modo: 'normal', entrada: 'directa', reserva: 1, dificultad: 2, hambre: 2 },
+        { roll: seq(1), supernatural: sn('requiem') });
+      expect(ch.pool.chance).toBe(true);
+      expect(ch.dice[0].special).toBe(true);
+      expect(interpretWod(ch).wodOutcome).toBe('especial');
     });
     it('fallo especial: 0 éxitos y algún 1 en dado especial; prevalece sobre la Pifia', () => {
       const S = (id, ...dice) => interpretWod({ mode: 'normal', pool: poolFor(N()), willpowerUsed: false, dice,

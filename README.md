@@ -53,7 +53,7 @@ se usa el contenido generado. `scripts/import_assets.py` regenera los assets des
   `game.system`; valores persistidos por juego (`prefs.systemByGame`) y guardados en el historial.
   - Fate Condensado: Habilidad + bonus + Dificultad (escalera), aumentos y desenlace.
   - D&D: modificador, Normal/Ventaja/Desventaja (ajusta a 2d20), CD opcional, 20/1 naturales.
-  - V20: dificultad + interruptores del efecto del 1. Hombre Lobo: Cacería, Réquiem, Wraith: Ruido y Cazador usan el Sistema Estándar v0.1 (src/wod.js).
+  - V20: dificultad + interruptores del efecto del 1. Hombre Lobo: Cacería, Réquiem, Wraith: Ruido, Cazador y Veritas usan el sistema de El Réquiem (src/wod.js): la dificultad (0–5) resta dados, 8–10 es un éxito, el 1 no cancela, pifia si no hay éxitos y sale un 1; si la reserva queda en 0 se tira un dado de azar.
   - V5 (reglas oficiales): Reserva, Hambre (≤ reserva, ≤ 5), Dificultad, color de dados normales;
     parejas de 10 = 4 éxitos, crítico sucio, fallo bestial, fallo total, margen; chequeo de Despertar.
 - Dados +25 % (`DIE_SCALE`), caras PNG con placa/halo de legibilidad (`legibility` por color).

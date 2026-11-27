@@ -18,13 +18,13 @@
  *  - `faceImages`: PNG por valor ({v} = valor) para los tipos indicados.
  *  - colores con `bodyImage`: textura de material del cuerpo (p. ej. mármol).
  */
-import { WOD_RULES, WOD_MODES, poolFor, difficultyLabel, willpowerMax, supernaturalFor, specialCount } from '../wod.js';
+import { WOD_RULES, WOD_MODES, poolFor, willpowerMax, supernaturalFor, specialsFor } from '../wod.js';
 import { WYRD, groupsFor as wyrdGroups } from '../wyrd.js';
 const ALL = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'dF'];
 
 
-// ------------------------------------------------------------------ Mundo de Tinieblas · Sistema Estándar v0.1
-// Motor compartido (src/wod.js) para Réquiem, Wraith: Ruido, Hombre Lobo: Cacería y Cazador.
+// ------------------------------------------------------------------ El Réquiem · sistema de tiradas (documento de mesa v1.0)
+// Motor compartido (src/wod.js) para Réquiem, Wraith: Ruido, Hombre Lobo: Cacería, Cazador y Veritas.
 // Cada juego conserva su logo y el aspecto de sus dados. Capa sobrenatural: WOD_RULES.supernatural.
 const T = { type: 'number', min: WOD_RULES.traitMin, max: WOD_RULES.traitMax };
 const isMode = (...m) => (p) => m.includes(p.modo || 'normal');
@@ -36,8 +36,10 @@ export const WOD_SYSTEM = [
   { id: 'habilidad', label: 'Habilidad / Competencia', ...T, default: 2, affectsGroups: true, showIf: (p) => isMode('normal')(p) && p.entrada !== 'directa' },
   { id: 'reserva', label: 'Reserva básica', type: 'number', min: 0, max: WOD_RULES.directPoolMax, default: 4, affectsGroups: true,
     showIf: (p) => isMode('normal')(p) && p.entrada === 'directa' },
-  { id: 'dificultad', label: 'Dificultad (resta dados)', type: 'number', min: 0, max: WOD_RULES.difficulties.length - 1, default: 0,
-    affectsGroups: true, showIf: isMode('normal'), valueLabel: (v) => difficultyLabel(v) },
+  { id: 'dificultad', label: 'Dificultad (resta dados)', type: 'select', numeric: true, default: 0,
+    min: 0, max: WOD_RULES.difficulties.length - 1,
+    affectsGroups: true, showIf: isMode('normal'),
+    options: WOD_RULES.difficulties.map((d) => ({ value: d.value, label: d.label })) },
   { id: 'virtud', label: 'Virtud', type: 'select', default: WOD_RULES.virtues[0], showIf: isMode('virtud'),
     options: WOD_RULES.virtues.map((v) => ({ value: v, label: v })) },
   { id: 'nivelVirtud', label: 'Nivel', ...T, default: 2, affectsGroups: true, showIf: isMode('virtud') },
@@ -47,14 +49,20 @@ export const WOD_SYSTEM = [
   { id: 'destreza', label: 'Destreza', ...T, default: 2, showIf: isMode('iniciativa') },
   { id: 'astucia', label: 'Astucia', ...T, default: 2, showIf: isMode('iniciativa') },
   { id: 'controlVoluntad', label: 'Llevar Voluntad', type: 'toggle', default: false },
-  { id: 'resolucion', label: 'Resolución', ...T, default: 2, showIf: (p) => !!p.controlVoluntad },
+  { id: 'resolucion', label: 'Aplomo', ...T, default: 2, showIf: (p) => !!p.controlVoluntad },
   { id: 'compostura', label: 'Compostura', ...T, default: 2, showIf: (p) => !!p.controlVoluntad },
   { id: 'voluntad', label: 'Voluntad actual', type: 'number', min: 0, max: WOD_RULES.traitMax * 2, default: 4, showIf: (p) => !!p.controlVoluntad },
 ];
-/** Entrada del panel para el rasgo sobrenatural (Hambre, Rabia, Obsesión, Estrés). */
-function supernaturalInput(sn) {
-  return { id: sn.param, label: `${sn.label} (dados especiales)`, type: 'number', min: 0, max: sn.max, default: 0,
+/** Entradas del panel para el rasgo sobrenatural (Hambre, Rabia, Obsesión, Estrés; en Réquiem, también rojos permanentes). */
+function supernaturalInputs(sn) {
+  const main = { id: sn.param, label: `${sn.label} (dados especiales)`, type: 'number', min: 0, max: sn.max, default: 0,
     affectsGroups: true, showIf: isMode('normal') };
+  if (!sn.extraParam) return [main];
+  return [main, {
+    id: sn.extraParam, label: 'Dados rojos permanentes', type: 'number', min: 0, max: sn.extraMax ?? 4, default: 0,
+    affectsGroups: true, showIf: isMode('normal'),
+    hint: 'No se quitan al alimentarse. Rojos = mín(reserva, Hambre + permanentes).',
+  }];
 }
 /** Configuración común de un juego con el Sistema Estándar. */
 function wodGame(game) {
@@ -62,8 +70,7 @@ function wodGame(game) {
   const specialId = sn?.color;
   const normalIds = game.colors.map((c) => c.id).filter((id) => id !== specialId);
   // El rasgo va justo después de la Dificultad (sólo acciones normales)
-  const system = sn ? WOD_SYSTEM.flatMap((i) => (i.id === 'dificultad' ? [i, supernaturalInput(sn)] : [i])) : WOD_SYSTEM;
-  const specialsFor = (p, pool) => (sn && pool.mode === 'normal' ? specialCount(p[sn.param], pool.dice, sn.max) : 0);
+  const system = sn ? WOD_SYSTEM.flatMap((i) => (i.id === 'dificultad' ? [i, ...supernaturalInputs(sn)] : [i])) : WOD_SYSTEM;
   return {
     dice: ['d10'],
     system,
@@ -75,7 +82,7 @@ function wodGame(game) {
       const pool = poolFor(p);
       const cur = current.find((g) => normalIds.includes(g.color))?.color;
       const color = cur || game.wodColor || normalIds[0];
-      const k = specialsFor(p, pool);
+      const k = specialsFor(p, pool, sn);
       const out = [];
       if (pool.dice - k > 0) out.push({ type: 'd10', count: pool.dice - k, color });
       if (k > 0) out.push({ type: 'd10', count: k, color: specialId });
@@ -92,7 +99,11 @@ function wodGame(game) {
       const out = n === poolFor(p).dice ? {} : { entrada: 'directa', reserva: Math.min(WOD_RULES.directPoolMax, n + (Number(p.dificultad) || 0)) };
       if (sn) {
         const sc = d10.filter((g) => g.color === specialId).reduce((k, g) => k + g.count, 0);
-        if (sc !== specialCount(p[sn.param], n, sn.max)) out[sn.param] = Math.min(sn.max, sc);
+        const expected = specialsFor({ ...p, ...out }, { mode: 'normal', dice: n }, sn);
+        if (sc !== expected) {
+          const extra = sn.extraParam ? Number((out[sn.extraParam] ?? p[sn.extraParam]) || 0) : 0;
+          out[sn.param] = Math.min(sn.max, Math.max(0, sc - extra));
+        }
       }
       return out;
     },
@@ -100,14 +111,16 @@ function wodGame(game) {
     clampHook: (v) => { if (v.controlVoluntad) v.voluntad = Math.min(v.voluntad, willpowerMax(v.resolucion, v.compostura)); return v; },
     boardInfo: (p) => {
       const pool = poolFor(p);
-      const lines = [pool.canRoll ? `${pool.mode === 'iniciativa' ? 'Iniciativa' : 'Reserva final'}: ${pool.formula}` : `Reserva final: ${pool.formula} → no se tira`];
+      const heading = pool.mode === 'iniciativa' ? 'Iniciativa' : 'Reserva final';
+      const lines = [pool.canRoll ? `${heading}: ${pool.formula}` : `Reserva final: ${pool.formula} → no se tira`];
       if (sn && pool.mode === 'normal' && pool.canRoll) {
-        const k = specialsFor(p, pool);
-        lines.push(`${sn.label} ${Number(p[sn.param]) || 0} → ${k} de ${pool.dice} ${pool.dice === 1 ? 'dado' : 'dados'} de ${sn.label}`
+        const k = specialsFor(p, pool, sn);
+        const extra = sn.extraParam ? ` + permanentes ${Number(p[sn.extraParam]) || 0}` : '';
+        lines.push(`${sn.label} ${Number(p[sn.param]) || 0}${extra} → ${k} de ${pool.dice} ${pool.dice === 1 ? 'dado' : 'dados'} ${k === 1 ? 'especial' : 'especiales'}`
           + (sn.assetsPending ? ' (assets pendientes)' : ''));
       }
       if (pool.mode === 'virtud') lines.push('≥1 éxito: recupera TODA la Voluntad');
-      if (pool.mode === 'vicio') lines.push(`≥1 éxito: recupera ${WOD_RULES.viceRecover} Voluntad`);
+      if (pool.mode === 'vicio') lines.push('cada éxito recupera 1 Voluntad');
       if (p.controlVoluntad) lines.push(`Voluntad ${p.voluntad} / ${willpowerMax(p.resolucion, p.compostura)}`);
       return lines;
     },

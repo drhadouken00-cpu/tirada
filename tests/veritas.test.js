@@ -29,10 +29,10 @@ describe('Veritas · d10 con cometa de mármol y Sistema Estándar WoD', () => {
     expect(groups).toEqual([{ type: 'd10', count: 5, color: 'veritas' }]);
     expect(g.boardInfo({ modo: 'normal', entrada: 'rasgos', atributo: 3, habilidad: 2, dificultad: 0 }).join(' ')).toMatch(/Reserva final/);
   });
-  it('reglas WoD: 8–9 éxito, 10 crítico encadenado, pifia = 0 éxitos + un 1', () => {
-    const st = planWodState({ modo: 'normal', entrada: 'directa', reserva: 3, dificultad: 0 }, { roll: seq(10, 8, 2, 9) });
+  it('reglas: 8–10 un éxito por dado, el 10 no se encadena, pifia = 0 éxitos + un 1', () => {
+    const st = planWodState({ modo: 'normal', entrada: 'directa', reserva: 3, dificultad: 0 }, { roll: seq(10, 2, 9) });
     const r = interpretWod(st, { color: 'veritas', colorName: 'Veritas' });
-    expect(r.successes ?? r.total).toBe(3);
+    expect(r.successes ?? r.total).toBe(2);
     expect(r.wodOutcome).toBe('exito');
     const bad = interpretWod(planWodState({ modo: 'normal', entrada: 'directa', reserva: 2, dificultad: 0 }, { roll: seq(1, 5) }), { color: 'veritas' });
     expect(bad.wodOutcome).toBe('pifia');
@@ -89,7 +89,7 @@ describe('Veritas · d10 con cometa de mármol y Sistema Estándar WoD', () => {
     expect(lg.supernatural).toBeNull();
     const p = { modo: 'normal', entrada: 'rasgos', atributo: 2, habilidad: 2, dificultad: 0 };
     expect(lg.groupsFromSystem(p)).toEqual(g.groupsFromSystem(p));
-    const st = planWodState({ modo: 'normal', entrada: 'directa', reserva: 3, dificultad: 0 }, { roll: seq(10, 9, 1, 8) });
-    expect(interpretWod(st, { color: 'veritas' }).successes).toBe(3);   // 10→9 (2) + 1 + 8
+    const st = planWodState({ modo: 'normal', entrada: 'directa', reserva: 3, dificultad: 0 }, { roll: seq(10, 9, 1) });
+    expect(interpretWod(st, { color: 'veritas' }).successes).toBe(2);   // 10 + 9; el 1 no cancela
   });
 });
